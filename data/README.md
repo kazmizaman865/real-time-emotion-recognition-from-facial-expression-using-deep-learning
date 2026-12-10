@@ -1,28 +1,19 @@
-# Dataset Directory
+# Dataset directory
 
-Download FER2013 separately and place it in this directory.
-
-Expected layout:
+Download FER2013 separately and arrange the images using the seven lowercase class names shown below. Dataset files are excluded from Git by the root `.gitignore`.
 
 ```text
-data/
-└── fer2013/
-    ├── train/
-    │   ├── angry/
-    │   ├── disgust/
-    │   ├── fear/
-    │   ├── happy/
-    │   ├── neutral/
-    │   ├── sad/
-    │   └── surprise/
-    └── test/
-        ├── angry/
-        ├── disgust/
-        ├── fear/
-        ├── happy/
-        ├── neutral/
-        ├── sad/
-        └── surprise/
+data/fer2013/
+├── train/
+│   ├── angry/
+│   ├── disgust/
+│   ├── fear/
+│   ├── happy/
+│   ├── neutral/
+│   ├── sad/
+│   └── surprise/
+└── test/                 # used as validation by the default training command
+    └── <same seven class folders>
 ```
 
-Only this documentation file should be committed. The image dataset is excluded from Git by the repository `.gitignore`.
+Use images that you are permitted to use for your intended purpose. See the root README for setup, training, and evaluation guidance.
