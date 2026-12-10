@@ -10,6 +10,7 @@ from tensorflow.keras.preprocessing.image import ImageDataGenerator
 
 
 EMOTIONS = ["angry", "disgust", "fear", "happy", "neutral", "sad", "surprise"]
+IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".bmp", ".ppm", ".tif", ".tiff"}
 
 
 def build_model() -> Sequential:
@@ -122,12 +123,36 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
 
+    if args.epochs < 1:
+        raise SystemExit("--epochs must be at least 1.")
+    if args.batch_size < 1:
+        raise SystemExit("--batch-size must be at least 1.")
+
     if not args.train_dir.is_dir():
         raise FileNotFoundError(f"Training directory not found: {args.train_dir}")
     if not args.validation_dir.is_dir():
         raise FileNotFoundError(
             f"Validation directory not found: {args.validation_dir}"
         )
+
+    for split_name, split_dir in (
+        ("Training", args.train_dir),
+        ("Validation", args.validation_dir),
+    ):
+        missing = [
+            emotion
+            for emotion in EMOTIONS
+            if not (split_dir / emotion).is_dir()
+            or not any(
+                path.is_file() and path.suffix.lower() in IMAGE_SUFFIXES
+                for path in (split_dir / emotion).iterdir()
+            )
+        ]
+        if missing:
+            raise SystemExit(
+                f"{split_name} data is missing image files for: {', '.join(missing)} "
+                f"(checked {split_dir})."
+            )
 
     train_generator, validation_generator = create_generators(
         args.train_dir,
