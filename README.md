@@ -1,171 +1,94 @@
-# Real-Time Emotion Recognition Using Deep Learning
+# Real-time Facial Expression Demo
 
-A real-time facial emotion recognition system built with TensorFlow/Keras and OpenCV. It detects faces from a webcam feed and classifies each face into one of seven emotions:
+A webcam demonstration of face detection and seven facial-expression label predictions using OpenCV and a TensorFlow/Keras CNN. This is an educational prototype, not a validated commercial product or a reliable measure of a person's internal emotional state.
 
-- Angry
-- Disgust
-- Fear
-- Happy
-- Neutral
-- Sad
-- Surprise
+## What it does
 
-## Model Details
+1. OpenCV finds face regions in each webcam frame with its Haar cascade detector.
+2. Each face is converted to grayscale, resized to 48 x 48 pixels, and normalized.
+3. A trained CNN returns scores for **angry, disgust, fear, happy, neutral, sad,** and **surprise**.
+4. The webcam window shows the top label and its model score. Press **q** to close it.
 
-- Input size: `48 x 48` grayscale face image
-- Architecture: 3 convolution blocks followed by a dense classifier
-- Output: 7-class softmax prediction
-- Loss: categorical cross-entropy
-- Optimizer: Adam
-- Dataset: FER2013
-- Training images: 28,709
-- Validation images: 7,178
-- Notebook training: 50 epochs
-- Recorded validation accuracy: approximately 58.86%
+The score is the model's relative output, not a calibrated probability or a measure of certainty.
 
-## Project Structure
+## Project contents
 
 ```text
-Real-time_emotion/
-├── README.md
-├── requirements.txt
-├── .gitignore
-├── LICENSE
-├── train.py
-├── realtime_emotion.py
-├── FYP-code (1).ipynb
-└── data/
-    └── fer2013/
-        ├── train/
-        │   ├── angry/
-        │   ├── disgust/
-        │   ├── fear/
-        │   ├── happy/
-        │   ├── neutral/
-        │   ├── sad/
-        │   └── surprise/
-        └── test/
-            ├── angry/
-            ├── disgust/
-            ├── fear/
-            ├── happy/
-            ├── neutral/
-            ├── sad/
-            └── surprise/
+realtime_emotion.py    Webcam demo
+train.py               Training and evaluation plots
+requirements.txt       Python dependencies
+data/README.md         Dataset folder instructions
+emotion_model.keras    Optional local model (ignored by Git)
+data/                  Dataset (ignored by Git)
 ```
 
-The dataset and trained model files are not included in this repository. Add them locally before training or realtime inference.
+This repository contains the scripts, not the training dataset or model weights. A fresh checkout needs a trained model before running the webcam demo. Keep the model artifact with your demo package or provide its path with `--model`. Model and dataset rights depend on their sources and are not covered by the code license.
 
 ## Requirements
 
 - Python 3.10 or 3.11
-- A webcam for realtime detection
-- Recommended: 8 GB RAM or more
-- Optional: NVIDIA GPU and compatible TensorFlow GPU setup
+- A webcam for live inference
+- Several GB of RAM; training time depends on hardware
 
-## Installation
-
-Create and activate a virtual environment:
+## Install (Windows PowerShell)
 
 ```powershell
-cd "D:\FYP Project\Real-time_emotion"
 py -3.11 -m venv .venv
 .venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-If PowerShell blocks the activation script, run:
+If PowerShell blocks activation, run `Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass` in that terminal, then activate the environment again.
 
-```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-```
+## Prepare FER2013
 
-## Dataset Setup
-
-Download the FER2013 dataset and arrange it as:
+Place the image files in class-named folders under `data/fer2013`:
 
 ```text
 data/fer2013/train/<emotion>/*.jpg
 data/fer2013/test/<emotion>/*.jpg
 ```
 
-Supported emotion folder names are:
+Folder names must be lowercase `angry`, `disgust`, `fear`, `happy`, `neutral`, `sad`, and `surprise`. The scripts resize images and convert them to grayscale, so source image dimensions and color mode can vary. Obtain the dataset from a source whose terms permit your intended use; this repository does not redistribute it.
 
-```text
-angry
-disgust
-fear
-happy
-neutral
-sad
-surprise
-```
-
-You can download FER2013 from Kaggle or use a compatible dataset mirror. Do not commit the raw dataset or generated model files unless you intentionally want to include them.
-
-## Train the Model
+## Train
 
 ```powershell
-python train.py --train-dir "data\fer2013\train" --validation-dir "data\fer2013\test" --epochs 50 --batch-size 32 --output "emotion_model.keras"
+python train.py --train-dir data/fer2013/train --validation-dir data/fer2013/test --epochs 50 --batch-size 32 --output emotion_model.keras
 ```
 
-Training options:
+Run `python train.py --help` to see available options. Training saves the model at the selected output path and writes `training_history.png` and `confusion_matrix.png` beside it. The default script uses the provided `test` directory for validation; for a rigorous final evaluation, reserve a separate test split and do not use it to tune training choices.
+
+Training produces validation metrics and plots for that run. Report measured results, dataset split, and evaluation conditions when presenting the project; do not treat dataset performance as accuracy on webcam users.
+
+## Run the webcam demo
 
 ```powershell
-python train.py --help
+python realtime_emotion.py --model emotion_model.keras --camera 0
 ```
 
-The training script:
-
-- Resizes images to `48 x 48`
-- Converts images to grayscale
-- Applies realtime data augmentation
-- Trains the CNN
-- Saves the trained model
-- Saves `training_history.png` and `confusion_matrix.png`
-
-## Run Realtime Emotion Detection
+`--camera` selects the OpenCV camera index. Set `--confidence` to a value from `0` to `1` to display `Unknown` below that score, for example:
 
 ```powershell
-python realtime_emotion.py --model "emotion_model.keras" --camera 0
+python realtime_emotion.py --model emotion_model.keras --camera 0 --confidence 0.60
 ```
 
-Press `q` to close the webcam window.
-
-## Run the Existing Notebook
-
-Open [FYP-code (1).ipynb](FYP-code%20%281%29.ipynb) in Jupyter or VS Code:
-
-```powershell
-pip install jupyter notebook ipykernel
-python -m notebook
-```
-
-Update dataset paths and model filenames in the notebook before running it. The standalone Python scripts provide portable, command-line-friendly alternatives.
+Use `python realtime_emotion.py --help` for options. Camera access is local to this script; frames are not saved or sent over a network.
 
 ## Troubleshooting
 
-**Webcam does not open**
+- **Model not found:** train a model or provide its path with `--model`.
+- **Camera will not open:** close other camera apps, check operating-system camera permissions, or try `--camera 1`.
+- **Missing dataset/classes:** check that both folders contain all seven lowercase class directories and images.
+- **TensorFlow install errors:** use a supported Python version and install into a clean virtual environment.
 
-- Confirm that another application is not using the camera.
-- Try `--camera 1`.
-- Allow Python or VS Code to access the webcam in Windows privacy settings.
+## Limitations and responsible use
 
-**Model file not found**
+Facial-expression labels are not ground truth about a person's feelings. Predictions can be wrong and can vary with lighting, pose, occlusion, image quality, and the dataset's demographic and cultural coverage. Do not use this prototype for hiring, education, healthcare, policing, access decisions, or other high-impact decisions. Obtain informed consent before analyzing anyone, and avoid retaining or sharing face images without a clear lawful basis and purpose.
 
-- Train the model first or place your trained `.keras` or `.h5` model in the project directory.
-- Pass its path using `--model`.
-
-**Import or TensorFlow errors**
-
-- Confirm that you are using Python 3.10 or 3.11.
-- Recreate the virtual environment and reinstall `requirements.txt`.
-
-## Responsible Use
-
-Emotion recognition can be uncertain and may perform differently across ages, cultures, lighting conditions, and camera qualities. It should support—not replace—human judgment and should not be used for high-impact decisions.
+This repository is a research/education demo. It is not market-ready. Before offering a product, define a narrow use case, validate performance with representative participants and independent data, document model and dataset provenance, and complete privacy, security, consent, accessibility, and applicable legal reviews.
 
 ## License
 
-This project is released under the MIT License. See [LICENSE](LICENSE).
+The project code is released under the MIT License; see [LICENSE](LICENSE). Dataset and pretrained model rights are separate and depend on their respective sources.
