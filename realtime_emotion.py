@@ -29,6 +29,8 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
     args = parse_args()
+    if not 0.0 <= args.confidence <= 1.0:
+        raise SystemExit("--confidence must be between 0 and 1.")
     model = load_model(args.model)
 
     face_detector = cv2.CascadeClassifier(
@@ -82,17 +84,18 @@ def main() -> None:
                     0.7,
                     2,
                 )[0]
+                label_y = max(y, label_height + 12)
                 cv2.rectangle(
                     frame,
-                    (x, y - label_height - 12),
-                    (x + label_width + 8, y),
+                    (x, label_y - label_height - 12),
+                    (x + label_width + 8, label_y),
                     (50, 50, 255),
                     -1,
                 )
                 cv2.putText(
                     frame,
                     label,
-                    (x + 4, y - 8),
+                    (x + 4, label_y - 8),
                     cv2.FONT_HERSHEY_SIMPLEX,
                     0.7,
                     (255, 255, 255),
